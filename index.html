@@ -3,13 +3,15 @@
   <head>
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<title>朔之玖溟｜公式サイト</title>
-	<meta name="description" content="朔之玖溟（さくのきゅうめい／Sakuno Kyumei）の公式サイト" />
+	<title>朔之玖溟（さくのきゅうめい）｜公式サイト</title>
+	<meta name="description" content="朔之玖溟（さくのきゅうめい／Sakuno Kyumei）の公式サイト。小説の抜粋、創作論、Web制作の実績、第31回岐阜県文芸祭の受賞歴を紹介します。" />
+	<link rel="canonical" href="https://sakunokyumei.github.io/" />
 
 	<!-- OGP -->
 	<meta property="og:type" content="website" />
-	<meta property="og:title" content="朔之玖溟（さくのきゅうめい / Sakuno Kyumei）｜公式サイト" />
-	<meta property="og:description" content="朔之玖溟（さくのきゅうめい／Sakuno Kyumei）の公式サイト" />
+	<meta property="og:locale" content="ja_JP" />
+	<meta property="og:title" content="朔之玖溟（さくのきゅうめい）｜公式サイト" />
+	<meta property="og:description" content="朔之玖溟（さくのきゅうめい／Sakuno Kyumei）の公式サイト。小説の抜粋、創作論、Web制作の実績、第31回岐阜県文芸祭の受賞歴を紹介します。" />
 	<meta property="og:url" content="https://sakunokyumei.github.io/" />
 	<meta property="og:site_name" content="朔之玖溟｜公式サイト" />
 	<meta property="og:image" content="https://sakunokyumei.github.io/images/ogp.jpg" />
@@ -18,8 +20,8 @@
 
 	<!-- Twitterカード -->
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content="朔之玖溟（さくのきゅうめい / Sakuno Kyumei）｜公式サイト" />
-	<meta name="twitter:description" content="朔之玖溟（さくのきゅうめい／Sakuno Kyumei）の公式サイト" />
+	<meta name="twitter:title" content="朔之玖溟（さくのきゅうめい）｜公式サイト" />
+	<meta name="twitter:description" content="朔之玖溟（さくのきゅうめい／Sakuno Kyumei）の公式サイト。小説の抜粋、創作論、Web制作の実績、第31回岐阜県文芸祭の受賞歴を紹介します。" />
 	<meta name="twitter:image" content="https://sakunokyumei.github.io/images/ogp.jpg" />
 
 	<!-- favicon -->
@@ -30,29 +32,57 @@
 	<meta name="apple-mobile-web-app-title" content="朔之玖溟｜公式サイト" />
 	<link rel="manifest" href="./site.webmanifest" />
 
-	<!-- 構造化データ（検索エンジン向け：表記ゆれを紐付け） -->
+	<!-- 構造化データ -->
 	<script type="application/ld+json">
 	{
 	  "@context": "https://schema.org",
-	  "@type": "Person",
-	  "name": "朔之玖溟",
-	  "alternateName": ["さくのきゅうめい", "Sakuno Kyumei"],
-	  "url": "https://sakunokyumei.github.io/",
-	  "sameAs": [
-		"https://twitter.com/sakunokyumei",
-		"https://note.com/sakunokyumei",
-		"https://kakuyomu.jp/users/cnw",
-		"https://github.com/sakunokyumei"
+	  "@graph": [
+	    {
+	      "@type": "WebSite",
+	      "@id": "https://sakunokyumei.github.io/#website",
+	      "name": "朔之玖溟公式サイト",
+	      "alternateName": [
+	        "朔之玖溟",
+	        "Sakuno Kyumei"
+	      ],
+	      "url": "https://sakunokyumei.github.io/",
+	      "inLanguage": "ja",
+	      "publisher": {
+	        "@id": "https://sakunokyumei.github.io/#person"
+	      }
+	    },
+	    {
+	      "@type": "ProfilePage",
+	      "@id": "https://sakunokyumei.github.io/#profile",
+	      "url": "https://sakunokyumei.github.io/",
+	      "name": "朔之玖溟（さくのきゅうめい）｜公式サイト",
+	      "inLanguage": "ja",
+	      "isPartOf": {
+	        "@id": "https://sakunokyumei.github.io/#website"
+	      },
+	      "mainEntity": {
+	        "@id": "https://sakunokyumei.github.io/#person"
+	      }
+	    },
+	    {
+	      "@type": "Person",
+	      "@id": "https://sakunokyumei.github.io/#person",
+	      "name": "朔之玖溟",
+	      "alternateName": [
+	        "さくのきゅうめい",
+	        "Sakuno Kyumei"
+	      ],
+	      "url": "https://sakunokyumei.github.io/",
+	      "image": "https://sakunokyumei.github.io/images/profile.png",
+	      "description": "小説・文芸活動とWeb制作に取り組んでいます。",
+	      "sameAs": [
+	        "https://twitter.com/sakunokyumei",
+	        "https://note.com/sakunokyumei",
+	        "https://kakuyomu.jp/users/cnw",
+	        "https://github.com/sakunokyumei"
+	      ]
+	    }
 	  ]
-	}
-	</script>
-
-	<script type="application/ld+json">
-	{
-	  "@context": "https://schema.org",
-	  "@type": "WebSite",
-	  "name": "SakunoKyumei",
-	  "url": "https://sakunokyumei.github.io/"
 	}
 	</script>
 
@@ -82,7 +112,7 @@
 
 	<header class="page-header-color">
 	  <div class="wrapper page-header">
-		<a class="logo font-english" href="index.html">朔之玖溟</a>
+		<a class="logo font-english" href="/">朔之玖溟</a>
 		<nav aria-label="メインナビゲーション">
 		  <button class="btn-menu" aria-expanded="false" aria-controls="main-nav" aria-label="メニューを開く">
 			<span class="btn-menu-line"></span>
@@ -130,7 +160,7 @@
 		  </div>
 		  <div class="profile-contents">
 			<h3>朔之 玖溟</h3>
-			<p class="font-english sub-english small">Sakuno Kyumei</p>
+			<p class="font-english sub-english small">さくのきゅうめい / <span lang="en">Sakuno Kyumei</span></p>
 			<div class="profile-text">
 			  <p>2008年大阪生まれ。</p>
 			  <p>第31回岐阜県文芸祭で優秀賞受賞。</p>
@@ -268,7 +298,7 @@
 
 	<footer>
 	  <div class="wrapper footer-inner">
-		<a class="footer-logo font-english" href="index.html">朔之玖溟</a>
+		<a class="footer-logo font-english" href="/">朔之玖溟</a>
 		<div class="copyright">
 		  <small>Copyright &copy; 2026 Sakuno Kyumei. All rights reserved.</small>
 		</div>

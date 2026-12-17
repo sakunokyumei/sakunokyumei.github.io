@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://sakunokyumei.github.io/sitemap.xml
