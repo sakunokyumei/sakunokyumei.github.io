@@ -1763,21 +1763,16 @@
   }
 
   .sns-feed-panel {
-    position: relative;
     background-color: var(--surface-raised);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
     box-shadow: var(--shadow-raised);
-    overflow: hidden;
+    max-block-size: 640px;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
-  .sns-timeline-mount {
-    position: relative;
-    inline-size: 100%;
-  }
-
-  /* No-JS fallback appearance for raw anchor */
-  .sns-timeline-mount > a.twitter-timeline {
+  .sns-feed-panel > a.twitter-timeline {
     display: block;
     padding: var(--space-8) var(--space-6);
     text-align: center;
@@ -1787,97 +1782,22 @@
     text-underline-offset: 0.25em;
   }
 
-  /* When JS manages loading/fallback states, keep anchor non-visual without display:none so widgets.js measures full width */
-  .sns-feed-panel[data-timeline-state="loading"] .sns-timeline-mount > a.twitter-timeline,
-  .sns-feed-panel[data-timeline-state="fallback"] .sns-timeline-mount > a.twitter-timeline {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline: 0;
-    padding: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .sns-feed-panel[data-timeline-state="ready"] .sns-timeline-mount > a.twitter-timeline,
-  .sns-feed-panel[data-timeline-state="ready"] .sns-timeline-fallback {
-    display: none;
-  }
-
-  .sns-timeline-mount > .twitter-timeline-rendered {
-    display: block;
-    inline-size: 100%;
-    max-inline-size: 100%;
-  }
-
-  .sns-timeline-mount iframe {
-    display: block;
-    inline-size: 100%;
-    max-inline-size: 100%;
-    border: 0;
-  }
-
-  .sns-timeline-fallback {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-3);
-    padding: var(--space-6);
-  }
-
-  @media (min-width: 600px) {
-    .sns-timeline-fallback {
-      padding: var(--space-8);
-    }
-  }
-
-  .sns-timeline-fallback[hidden] {
-    display: none;
-  }
-
-  .sns-feed-mark {
-    inline-size: 36px;
-    block-size: 36px;
-    display: grid;
-    place-items: center;
-    border-radius: var(--radius-sm);
-    background-color: var(--surface-sunken);
-    color: var(--surface-dark);
-    border: 1px solid var(--border-subtle);
-  }
-
-  .sns-fallback-heading {
-    font-family: var(--font-heading);
-    font-size: var(--text-lead);
-    font-weight: 500;
-    line-height: var(--leading-snug);
+  .sns-feed-panel > a.twitter-timeline:hover,
+  .sns-feed-panel > a.twitter-timeline:focus-visible {
     color: var(--ink);
   }
 
-  .sns-fallback-message {
-    font-size: var(--text-sm);
-    line-height: var(--leading-normal);
-    color: var(--ink-soft);
-    max-inline-size: 46ch;
+  .sns-feed-panel > .twitter-timeline-rendered {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 100%;
   }
 
-  .sns-fallback-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3) var(--space-5);
-    margin-block-start: var(--space-2);
-  }
-
-  .sns-fallback-retry {
-    background: none;
+  .sns-feed-panel iframe {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 100%;
     border: 0;
-    cursor: pointer;
-    font: inherit;
-    font-size: var(--text-sm);
-  }
-
-  .sns-fallback-retry[hidden] {
-    display: none;
   }
 
   /* ----------------------------------------------------------
