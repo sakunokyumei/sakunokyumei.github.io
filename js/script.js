@@ -198,8 +198,125 @@
         }
     };
 
+    /**
+     * Lazily hydrate official X (Twitter) timeline embeds when the panel nears the viewport
+     * so initial LCP and above-the-fold network priority stay unaffected.
+     */
+    const initXTimelineEmbeds = () => {
+        const timelinePanels = Array.from(document.querySelectorAll('[data-x-timeline]'));
+        if (timelinePanels.length === 0) return;
+
+        let scriptRequested = false;
+
+        const watchPanelReady = (panel) => {
+            const checkIframeReady = () => {
+                const iframe = panel.querySelector('iframe');
+                if (iframe && iframe.getBoundingClientRect().height >= 100) {
+                    panel.dataset.timelineState = 'ready';
+                    return true;
+                }
+                return false;
+            };
+
+            if (checkIframeReady()) return;
+
+            let resizeObserver = null;
+            const mutationObserver = new MutationObserver(() => {
+                if (checkIframeReady()) {
+                    mutationObserver.disconnect();
+                    if (resizeObserver) resizeObserver.disconnect();
+                    return;
+                }
+                const iframe = panel.querySelector('iframe');
+                if (iframe && 'ResizeObserver' in window && !resizeObserver) {
+                    resizeObserver = new ResizeObserver(() => {
+                        if (checkIframeReady()) {
+                            resizeObserver.disconnect();
+                            mutationObserver.disconnect();
+                        }
+                    });
+                    resizeObserver.observe(iframe);
+                }
+            });
+
+            mutationObserver.observe(panel, { childList: true, subtree: true, attributes: true });
+        };
+
+        const runWidgetsLoad = () => {
+            if (!window.twttr || !window.twttr.widgets || typeof window.twttr.widgets.load !== 'function') {
+                return;
+            }
+            if (window.twttr.events && typeof window.twttr.events.bind === 'function') {
+                window.twttr.events.bind('rendered', (event) => {
+                    const target = event && event.target;
+                    const panel = target instanceof Element ? target.closest('[data-x-timeline]') : null;
+                    if (panel && target.getBoundingClientRect().height >= 100) {
+                        panel.dataset.timelineState = 'ready';
+                    }
+                });
+            }
+            for (const panel of timelinePanels) {
+                watchPanelReady(panel);
+                window.twttr.widgets.load(panel);
+            }
+        };
+
+        const hydratePanels = () => {
+            if (window.twttr && window.twttr.widgets && typeof window.twttr.widgets.load === 'function') {
+                runWidgetsLoad();
+                return;
+            }
+
+            if (scriptRequested) return;
+            scriptRequested = true;
+
+            const existingScript = document.querySelector('script[src="https://platform.twitter.com/widgets.js"]');
+            if (existingScript) {
+                existingScript.addEventListener('load', runWidgetsLoad, { once: true });
+                return;
+            }
+
+            const script = document.createElement('script');
+            script.src = 'https://platform.twitter.com/widgets.js';
+            script.async = true;
+            script.charset = 'utf-8';
+            script.referrerPolicy = 'strict-origin-when-cross-origin';
+            script.addEventListener('load', runWidgetsLoad, { once: true });
+            script.addEventListener(
+                'error',
+                () => {
+                    for (const panel of timelinePanels) {
+                        panel.dataset.timelineState = 'fallback';
+                    }
+                },
+                { once: true }
+            );
+            document.body.appendChild(script);
+        };
+
+        if (!('IntersectionObserver' in window)) {
+            hydratePanels();
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    observer.disconnect();
+                    hydratePanels();
+                }
+            },
+            { rootMargin: '400px 0px' }
+        );
+
+        for (const panel of timelinePanels) {
+            observer.observe(panel);
+        }
+    };
+
     initScrollReveal();
     initMobileNav();
     initHeaderScrollState();
     initYouTubeEmbeds();
+    initXTimelineEmbeds();
 })();
