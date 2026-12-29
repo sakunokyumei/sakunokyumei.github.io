@@ -477,10 +477,7 @@
               <p class="sns-feed-eyebrow font-english" lang="en">Timeline &middot; X</p>
               <h3 class="sns-feed-title">最新の投稿</h3>
               <p class="sns-feed-desc">
-                <span lang="en">@sakunokyumei</span> の最新ポストをリアルタイムに表示しています。
-              </p>
-              <p class="sns-feed-note">
-                ※ X の仕様上、ブラウザが未ログインの状態やトラッキング防止機能が有効な場合は表示されないことがあります。その際は下のボタンから直接ご覧ください。
+                <span lang="en">@sakunokyumei</span> の最新ポストをリアルタイムに表示します。
               </p>
               <div class="sns-feed-actions">
                 <a
@@ -489,47 +486,52 @@
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span>X で最新投稿を見る</span>
+                  <span>X でプロフィールを見る</span>
                   <span class="btn-arrow" aria-hidden="true">↗</span>
                 </a>
               </div>
             </div>
 
             <div class="sns-feed-panel" data-x-timeline>
-              <div class="sns-feed-bar">
-                <span class="sns-feed-account">
-                  <span class="sns-feed-mark" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false">
-                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                    </svg>
-                  </span>
-                  <span class="sns-feed-handle" lang="en">@sakunokyumei</span>
-                </span>
-                <a
-                  class="sns-feed-open"
-                  href="https://x.com/sakunokyumei"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <span>Xで開く</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-
-              <div class="sns-timeline-viewport">
+              <div class="sns-timeline-mount">
                 <a
                   class="twitter-timeline"
                   data-lang="ja"
                   data-height="520"
                   data-theme="light"
-                  data-dnt="true"
-                  data-chrome="noheader nofooter noborders transparent"
-                  href="https://twitter.com/sakunokyumei?ref_src=twsrc%5Etfw"
+                  href="https://x.com/sakunokyumei?ref_src=twsrc%5Etfw"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  @sakunokyumei の投稿を X で見る
+                  Posts by sakunokyumei
                 </a>
+                <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+              </div>
+
+              <div class="sns-timeline-fallback" aria-live="polite" hidden>
+                <span class="sns-feed-mark" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                </span>
+                <p class="sns-fallback-heading"><span lang="en">@sakunokyumei</span> のタイムライン</p>
+                <p class="sns-fallback-message" data-x-timeline-status>
+                  最新の投稿を読み込んでいます…
+                </p>
+                <div class="sns-fallback-actions">
+                  <a
+                    class="btn btn-outline"
+                    href="https://x.com/sakunokyumei"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>X で最新投稿を見る</span>
+                    <span class="btn-arrow" aria-hidden="true">↗</span>
+                  </a>
+                  <button type="button" class="btn-inline sns-fallback-retry" data-x-timeline-retry hidden>
+                    再読み込み
+                  </button>
+                </div>
               </div>
             </div>
           </div>

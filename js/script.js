@@ -199,118 +199,144 @@
     };
 
     /**
-     * Lazily hydrate official X (Twitter) timeline embeds when the panel nears the viewport
-     * so initial LCP and above-the-fold network priority stay unaffected.
+     * Monitor official X (Twitter) timeline embed hydration without firing duplicate requests.
+     * Shows a compact fallback card if X rate-limits (429), requires login, or is blocked,
+     * and reveals the live timeline edge-to-edge as soon as the iframe renders.
      */
     const initXTimelineEmbeds = () => {
         const timelinePanels = Array.from(document.querySelectorAll('[data-x-timeline]'));
         if (timelinePanels.length === 0) return;
 
-        let scriptRequested = false;
+        const FALLBACK_TIMEOUT_MS = 6000;
 
-        const watchPanelReady = (panel) => {
+        for (const panel of timelinePanels) {
+            const mount = panel.querySelector('.sns-timeline-mount');
+            const fallback = panel.querySelector('.sns-timeline-fallback');
+            const statusText = panel.querySelector('[data-x-timeline-status]');
+            const retryBtn = panel.querySelector('[data-x-timeline-retry]');
+            if (!mount || !fallback) continue;
+
+            let fallbackTimer = null;
+            let resizeObserver = null;
+            let mutationObserver = null;
+
+            const setReady = () => {
+                if (fallbackTimer) {
+                    window.clearTimeout(fallbackTimer);
+                    fallbackTimer = null;
+                }
+                panel.dataset.timelineState = 'ready';
+                fallback.hidden = true;
+                if (resizeObserver) {
+                    resizeObserver.disconnect();
+                    resizeObserver = null;
+                }
+                if (mutationObserver) {
+                    mutationObserver.disconnect();
+                    mutationObserver = null;
+                }
+            };
+
+            const setFallback = () => {
+                if (panel.dataset.timelineState === 'ready') return;
+                panel.dataset.timelineState = 'fallback';
+                fallback.hidden = false;
+                if (statusText) {
+                    statusText.textContent =
+                        'X 側のアクセス制限や未ログイン状態、またはブラウザのトラッキング防止設定により埋め込みを表示できませんでした。下のボタンから X で直接ご覧いただけます。';
+                }
+                if (retryBtn) {
+                    retryBtn.hidden = false;
+                }
+            };
+
+            const setLoading = () => {
+                panel.dataset.timelineState = 'loading';
+                fallback.hidden = false;
+                if (statusText) {
+                    statusText.textContent = '最新の投稿を読み込んでいます…';
+                }
+                if (retryBtn) {
+                    retryBtn.hidden = true;
+                }
+                if (fallbackTimer) {
+                    window.clearTimeout(fallbackTimer);
+                }
+                fallbackTimer = window.setTimeout(setFallback, FALLBACK_TIMEOUT_MS);
+            };
+
             const checkIframeReady = () => {
-                const iframe = panel.querySelector('iframe');
+                const iframe = mount.querySelector('iframe');
                 if (iframe && iframe.getBoundingClientRect().height >= 100) {
-                    panel.dataset.timelineState = 'ready';
+                    setReady();
                     return true;
                 }
                 return false;
             };
 
-            if (checkIframeReady()) return;
+            const attachObservers = () => {
+                if (checkIframeReady()) return;
 
-            let resizeObserver = null;
-            const mutationObserver = new MutationObserver(() => {
-                if (checkIframeReady()) {
-                    mutationObserver.disconnect();
-                    if (resizeObserver) resizeObserver.disconnect();
-                    return;
+                if (mutationObserver) mutationObserver.disconnect();
+                if (resizeObserver) {
+                    resizeObserver.disconnect();
+                    resizeObserver = null;
                 }
-                const iframe = panel.querySelector('iframe');
-                if (iframe && 'ResizeObserver' in window && !resizeObserver) {
-                    resizeObserver = new ResizeObserver(() => {
-                        if (checkIframeReady()) {
-                            resizeObserver.disconnect();
-                            mutationObserver.disconnect();
-                        }
-                    });
-                    resizeObserver.observe(iframe);
-                }
-            });
 
-            mutationObserver.observe(panel, { childList: true, subtree: true, attributes: true });
-        };
+                const observeIframe = () => {
+                    const iframe = mount.querySelector('iframe');
+                    if (iframe && 'ResizeObserver' in window && !resizeObserver) {
+                        resizeObserver = new ResizeObserver(() => {
+                            checkIframeReady();
+                        });
+                        resizeObserver.observe(iframe);
+                    }
+                };
 
-        const runWidgetsLoad = () => {
-            if (!window.twttr || !window.twttr.widgets || typeof window.twttr.widgets.load !== 'function') {
-                return;
+                mutationObserver = new MutationObserver(() => {
+                    if (!checkIframeReady()) {
+                        observeIframe();
+                    }
+                });
+                mutationObserver.observe(mount, { childList: true, subtree: true, attributes: true });
+                observeIframe();
+            };
+
+            const widgetScript = mount.querySelector('script[src*="widgets.js"]');
+            if (widgetScript) {
+                widgetScript.addEventListener('error', setFallback, { once: true });
             }
-            if (window.twttr.events && typeof window.twttr.events.bind === 'function') {
-                window.twttr.events.bind('rendered', (event) => {
-                    const target = event && event.target;
-                    const panel = target instanceof Element ? target.closest('[data-x-timeline]') : null;
-                    if (panel && target.getBoundingClientRect().height >= 100) {
-                        panel.dataset.timelineState = 'ready';
+
+            if (retryBtn) {
+                retryBtn.addEventListener('click', () => {
+                    setLoading();
+                    const freshAnchor = document.createElement('a');
+                    freshAnchor.className = 'twitter-timeline';
+                    freshAnchor.dataset.lang = 'ja';
+                    freshAnchor.dataset.height = '520';
+                    freshAnchor.dataset.theme = 'light';
+                    freshAnchor.href = 'https://x.com/sakunokyumei?ref_src=twsrc%5Etfw';
+                    freshAnchor.target = '_blank';
+                    freshAnchor.rel = 'noopener noreferrer';
+                    freshAnchor.textContent = 'Posts by sakunokyumei';
+                    mount.replaceChildren(freshAnchor);
+                    attachObservers();
+
+                    if (window.twttr && window.twttr.widgets && typeof window.twttr.widgets.load === 'function') {
+                        window.twttr.widgets.load(mount);
+                    } else {
+                        const retryScript = document.createElement('script');
+                        retryScript.src = 'https://platform.twitter.com/widgets.js';
+                        retryScript.async = true;
+                        retryScript.charset = 'utf-8';
+                        retryScript.addEventListener('error', setFallback, { once: true });
+                        mount.appendChild(retryScript);
                     }
                 });
             }
-            for (const panel of timelinePanels) {
-                watchPanelReady(panel);
-                window.twttr.widgets.load(panel);
-            }
-        };
 
-        const hydratePanels = () => {
-            if (window.twttr && window.twttr.widgets && typeof window.twttr.widgets.load === 'function') {
-                runWidgetsLoad();
-                return;
-            }
-
-            if (scriptRequested) return;
-            scriptRequested = true;
-
-            const existingScript = document.querySelector('script[src="https://platform.twitter.com/widgets.js"]');
-            if (existingScript) {
-                existingScript.addEventListener('load', runWidgetsLoad, { once: true });
-                return;
-            }
-
-            const script = document.createElement('script');
-            script.src = 'https://platform.twitter.com/widgets.js';
-            script.async = true;
-            script.charset = 'utf-8';
-            script.referrerPolicy = 'strict-origin-when-cross-origin';
-            script.addEventListener('load', runWidgetsLoad, { once: true });
-            script.addEventListener(
-                'error',
-                () => {
-                    for (const panel of timelinePanels) {
-                        panel.dataset.timelineState = 'fallback';
-                    }
-                },
-                { once: true }
-            );
-            document.body.appendChild(script);
-        };
-
-        if (!('IntersectionObserver' in window)) {
-            hydratePanels();
-            return;
-        }
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (entries.some((entry) => entry.isIntersecting)) {
-                    observer.disconnect();
-                    hydratePanels();
-                }
-            },
-            { rootMargin: '400px 0px' }
-        );
-
-        for (const panel of timelinePanels) {
-            observer.observe(panel);
+            setLoading();
+            attachObservers();
         }
     };
 
